@@ -153,6 +153,7 @@ footer kbd { border: 1px solid var(--border); border-radius: 4px; padding: 0 4px
       <option value="limit">Limitations</option>
       <option value="proc">Procedures (full checklist)</option>
       <option value="step">Procedure steps</option>
+      <option value="oral">Oral Exam</option>
       <option value="marked">★ Marked for review</option>
     </select>
     <select id="topicSel" aria-label="Topic"></select>
@@ -254,6 +255,84 @@ const LIMITS = [
 ];
 
 // ---------------------------------------------------------------------------
+// Data — oral exam questions
+// [id, topic, prompt, answer, wrong answers] — same shape as LIMITS
+// ---------------------------------------------------------------------------
+// Source: "SF50 Oral Questions.pdf" (Quizlet set "SF50 Vision Jet Operations").
+const ORAL = [
+  ['o1', 'Flight Controls & AFCS', 'What does “Yaw SAS” stand for and when is it operational?', 'Stability Augmentation System. It’s always active.', ['Stability Augmentation System. Active only with the autopilot engaged.', 'Single Axis Servo. Active only above 200′ AGL.', 'Stall Avoidance System. Active only with flaps extended.']],
+  ['o2', 'Flight Controls & AFCS', 'What controls the Yaw SAS?', 'The Auto Pilot', ['The rudder pedals', 'The MCUs', 'The ESP computer']],
+  ['o3', 'Flight Controls & AFCS', 'When does the Yaw Damper become active?', '200′ AGL', ['400′ AGL', '500′ AGL', '1000′ AGL']],
+  ['o4', 'Airframe & Systems', 'What is the turning radius of the Vision Jet?', 'Just over a 26 foot radius', ['Just over a 20 foot radius', 'Just over a 32 foot radius', 'Just over a 40 foot radius']],
+  ['o5', 'Airframe & Systems', 'What type of main door and door seal is on the Jet?', 'Clam shell door with a blade type seal', ['Clam shell door with an inflatable seal', 'Gull-wing door with a blade type seal', 'Plug type door with an inflatable seal']],
+  ['o6', 'Airframe & Systems', 'How many door CAS messages are there?', 'Three; DOOR OPEN MAIN, DOOR OPEN EMER, DOOR OPEN CARGO.', ['Two; DOOR OPEN MAIN, DOOR OPEN CARGO.', 'One; DOOR OPEN.', 'Four; DOOR OPEN MAIN, DOOR OPEN EMER, DOOR OPEN CARGO, DOOR SEAL.']],
+  ['o7', 'Avionics', 'What is the yellow button on the yoke used for?', 'Master Silence Button - Eliminates everyone but ATC', ['Push-to-talk for COM 1', 'CWS — control wheel steering', 'Master Caution acknowledge']],
+  ['o8', 'Avionics', 'What do the trend vectors indicate?', '6 second trend of airspeed, turn and altitude', ['10 second trend of airspeed, turn and altitude', '6 second trend of airspeed only', '30 second trend of altitude and vertical speed']],
+  ['o9', 'Procedures', 'What are the proper takeoff speeds in sequence?', 'V<sub>R</sub> 90 KIAS, positive climb rate for gear up, 115 KIAS flaps up, accelerate to V<sub>Y</sub>, climb at FLC 160 KIAS', ['V<sub>R</sub> 85 KIAS, positive climb rate for gear up, 100 KIAS flaps up, accelerate to V<sub>Y</sub>, climb at FLC 150 KIAS', 'V<sub>R</sub> 90 KIAS, 400′ AGL gear up, 130 KIAS flaps up, accelerate to V<sub>Y</sub>, climb at FLC 180 KIAS', 'V<sub>R</sub> 100 KIAS, positive climb rate for gear up, 120 KIAS flaps up, climb at FLC 200 KIAS']],
+  ['o10', 'Procedures', 'What altitudes should be included in the takeoff briefing?', 'Airport elevation, AP available @ 400′ AGL, MCT @ 400′ AGL, CAPS 1000′ AGL, CAPS &amp; Troubleshoot 2000′ AGL, initial cleared altitude', ['Airport elevation, AP available @ 200′ AGL, MCT @ 1000′ AGL, CAPS 600′ AGL, CAPS &amp; Troubleshoot 2000′ AGL, initial cleared altitude', 'Airport elevation, AP available @ 400′ AGL, MCT @ 1500′ AGL, CAPS 500′ AGL, CAPS &amp; Troubleshoot 1000′ AGL, initial cleared altitude', 'Pattern altitude, AP available @ 1000′ AGL, MCT @ 400′ AGL, CAPS 2000′ AGL, initial cleared altitude']],
+  ['o11', 'Procedures', 'What altitudes should be called out on instrument approaches?', 'Procedure altitudes during briefing, 1000′, 500′, 100′ above minimums, 500′ AGL gear/flaps/pressure confirmed, minimums and MAP top altitude', ['Procedure altitudes during briefing, 2000′ and 1000′ above minimums, 1000′ AGL gear/flaps confirmed, and minimums', 'FAF altitude, 500′ above minimums, 200′ AGL gear confirmed, and minimums', 'Procedure altitudes during briefing, 1000′ above minimums, 100′ AGL gear/flaps confirmed, and the missed approach altitude only']],
+  ['o12', 'Flight Controls & AFCS', 'At what altitude should Auto Pilot be engaged and disengaged?', '400′ AGL on TO, 200′ AGL or DA on precision approaches, 400′ AGL or DL on non-precision approaches, 1000′ AGL on visual approaches', ['200′ AGL on TO, 400′ AGL or DA on precision approaches, 200′ AGL on non-precision approaches, 500′ AGL on visual approaches', '1000′ AGL on TO, 200′ AGL or DA on precision approaches, MDA on non-precision approaches, 400′ AGL on visual approaches', '400′ AGL on TO, 100′ AGL on precision approaches, 400′ AGL on non-precision approaches, 200′ AGL on visual approaches']],
+  ['o13', 'Flight Controls & AFCS', 'What are the four ways to disconnect the Auto Pilot?', 'Red button on yoke, elevator trim on yoke, AP control panel and AP circuit breaker', ['Red button on yoke, yellow button on yoke, thrust lever button and AP circuit breaker', 'Red button on yoke, rudder pedal input, AP control panel and GTCU #2', 'Elevator trim on yoke, AP control panel, BAT 1 switch and AP circuit breaker']],
+  ['o14', 'Flight Controls & AFCS', 'When is the ESP automatically disabled? Can it be disabled manually?', 'Automatically disabled when below 200′ AGL. Yes, it can be manually disabled by holding down the red AP disconnect button or by turning it off on the GTCU #2 (MFS).', ['Automatically disabled when below 500′ AGL. No, it cannot be manually disabled.', 'Automatically disabled with flaps 100%. Yes, only by pulling the AP SERVOS circuit breaker.', 'Automatically disabled when below 1000′ AGL. Yes, only by turning it off on GTCU #1.']],
+  ['o15', 'Flight Controls & AFCS', 'How does the AP control the CAPS deployment?', 'Pauses firing switch, levels wings, reduces thrust, raises AOA, decreases speed to 135 KIAS or 145 KTAS, then fires CAPS. Maximum 30 second delay.', ['Fires CAPS immediately; the AP only levels the wings after deployment.', 'Pauses firing switch, levels wings, reduces thrust, decreases speed to 120 KIAS, then fires CAPS. Maximum 10 second delay.', 'Pauses firing switch, pitches down, increases speed to 160 KIAS, then fires CAPS. Maximum 60 second delay.']],
+  ['o16', 'Flight Controls & AFCS', 'How many MCUs does the jet have and where are they located?', '2 MCUs for redundancy, one in the nose and one in the cargo area', ['1 MCU, located behind the instrument panel', '2 MCUs, both located in the nose', '3 MCUs, one in each wing and one in the tail']],
+  ['o17', 'Flight Controls & AFCS', 'Where are the aileron trim and servo / balance tabs and what is the purpose of each?', 'Trim tab is on the left aileron and controls roll. The servo / balance tab is on the right aileron and reduces force necessary for aileron movement in flight.', ['Trim tab is on the right aileron and controls roll. The servo / balance tab is on the left aileron and reduces force necessary for aileron movement in flight.', 'Both tabs are on the left aileron; the trim tab controls roll and the servo / balance tab dampens flutter.', 'Trim tabs are on both ailerons and control roll. The servo / balance tab is on the rudder and reduces pedal force.']],
+  ['o18', 'Flight Controls & AFCS', 'What are the degrees of movement with 50% and 100% flaps?', '50% = 15 degrees of flaps. 100% = 40 degrees of flaps.', ['50% = 20 degrees of flaps. 100% = 40 degrees of flaps.', '50% = 15 degrees of flaps. 100% = 30 degrees of flaps.', '50% = 25 degrees of flaps. 100% = 50 degrees of flaps.']],
+  ['o19', 'Flight Controls & AFCS', 'What are the available flap positions for landing?', '0%, 50% and 100% are all available and approved for landing configuration', ['Only 100% is approved for landing', '50% and 100% only', 'Only 50% is approved for landing']],
+  ['o20', 'Flight Controls & AFCS', 'What is the typical time for flap movement?', '6 seconds', ['3 seconds', '10 seconds', '15 seconds']],
+  ['o21', 'Procedures', 'How do you address possible runaway elevator trim?', 'Disconnect the AP by pressing the red button and using the manual trim wheel. Pull the trim CB.', ['Press the yellow button on the yoke and re-engage the AP.', 'Cycle BAT 1 and BAT 2 off, then back on.', 'Hold the elevator trim switch opposite the runaway until it stops.']],
+  ['o22', 'Airframe & Systems', 'What are six “Key” memory items involving landing gear?', 'Verify gear handle down before turning on ground power. Keep hand on gear lever and call gear up/down when cycle complete. No more than 8 cycles in 30 minutes. Double check gear down at 500′ AGL before landing. Max extension speed is 210 KIAS. Max retract speed is 150 KIAS.', ['Verify gear handle down before turning on ground power. Keep hand on gear lever until cycle complete. No more than 5 cycles in 30 minutes. Double check gear down at 1000′ AGL. Max extension speed is 190 KIAS. Max retract speed is 150 KIAS.', 'Verify gear handle up before turning on ground power. Call gear up/down when cycle complete. No more than 8 cycles in 60 minutes. Double check gear down at 500′ AGL. Max extension speed is 150 KIAS. Max retract speed is 210 KIAS.', 'Verify gear handle down before engine start. Call gear down at the FAF. No more than 10 cycles in 30 minutes. Double check gear down at 200′ AGL. Max extension speed is 250 KIAS. Max retract speed is 190 KIAS.']],
+  ['o23', 'Avionics', 'What is the name of Garmin’s taxiway, takeoff and runway protection system?', 'SurfaceWatch', ['SafeTaxi', 'SmartRunway', 'Runway Awareness Guard']],
+  ['o24', 'Avionics', 'If “Backup Display” is selected, what can you expect to lose?', 'AP will disconnect, but can be re-engaged. COM1 and NAV1 will be lost, GTCU #1 becomes the backup display.', ['AP will disconnect and cannot be re-engaged. COM2 and NAV2 will be lost.', 'Nothing is lost; the MFD simply mirrors the PFD.', 'AP remains engaged. All COM radios are lost and GTCU #2 becomes the backup display.']],
+  ['o25', 'Avionics', 'What function does moving the “Blue Pane” on the PFD and MFD screens allow?', 'The blue pane is the “active” pane for changing with the GTCUs in either split screen or full screen modes.', ['The blue pane marks the pane showing a caution message.', 'The blue pane is locked and cannot be changed in flight.', 'The blue pane shows the backup display in reversionary mode.']],
+  ['o26', 'Avionics', 'What are the 3 rules for using a VNAV waypoint?', 'Build it, Bug it, Button it.', ['Load it, Activate it, Verify it.', 'Build it, Brief it, Fly it.', 'Select it, Bug it, Monitor it.']],
+  ['o27', 'Procedures', 'What is the proper sequence for gear and flaps on takeoff and landing?', 'For landing, it is Flaps, Gear, Flaps. Since there is only 50% flaps on takeoff, it would be gear and flaps.', ['For landing, it is Gear, Flaps, Flaps. On takeoff, it would be flaps then gear.', 'For landing, it is Flaps, Flaps, Gear. On takeoff, it would be gear and flaps.', 'For landing, it is Gear, Flaps. On takeoff, gear and flaps retract together.']],
+  ['o28', 'Procedures', 'When should full flaps be initiated on landing?', 'On non-precision approaches, at the FAF — except on a circle-to-land, after landing is assured and upon leaving minimums. On precision approaches, just prior to intercepting the glideslope.', ['On all approaches, at 1000′ AGL.', 'On non-precision approaches, at minimums. On precision approaches, at the FAF.', 'On all approaches, only after the runway is in sight and below 500′ AGL.']],
+  ['o29', 'Regulations & ADM', 'What are the requirements for adding an alternate airport to your flight plan?', 'When the weather at the destination airport, one hour before and one hour after, is less than 3 SM visibility and 2000 ft AGL ceilings.', ['When the weather at the destination, two hours before and two hours after, is less than 5 SM visibility and 3000 ft AGL ceilings.', 'When the weather at the destination at the ETA is less than 1 SM visibility and 1000 ft AGL ceilings.', 'When the weather at the destination, one hour before and one hour after, is less than 2 SM visibility and 800 ft AGL ceilings.']],
+  ['o30', 'Regulations & ADM', 'What minimums are necessary at an airport to declare it as an alternate?', '2 SM visibility with 600′ ceilings for precision approaches and 2 SM visibility with 800′ ceilings for non-precision approaches', ['3 SM visibility with 1000′ ceilings for all approaches', '1 SM visibility with 400′ ceilings for precision approaches and 2 SM visibility with 600′ ceilings for non-precision approaches', '2 SM visibility with 800′ ceilings for precision approaches and 3 SM visibility with 1000′ ceilings for non-precision approaches']],
+  ['o31', 'Regulations & ADM', 'What speed limitations in controlled airspace are there for the jet?', 'Less than 250 KIAS below 18,000 ft MSL, 200 KIAS under Class B airspace and 200 KIAS within 4 NM and 2500′ AGL of Class C or D airspace', ['Less than 250 KIAS below 10,000 ft MSL, 230 KIAS under Class B airspace and 180 KIAS within 4 NM and 2500′ AGL of Class C or D airspace', 'Less than 200 KIAS below 18,000 ft MSL and 150 KIAS within Class C or D airspace', 'Less than 250 KIAS below 18,000 ft MSL and 230 KIAS within 10 NM of Class B, C or D airspace']],
+  ['o32', 'Regulations & ADM', 'What flight proficiencies are required with the jet?', 'IPC every 6 months and recurrent training every 12 months', ['IPC every 12 months and recurrent training every 24 months', 'IPC every 6 months and recurrent training every 24 months', 'Flight review every 24 months only']],
+  ['o33', 'Regulations & ADM', 'What does the acronym IMSAFER stand for?', 'Illness, medications, stress, alcohol, fatigue, emotion/eating, Review/Restroom/Risk', ['Illness, medications, sleep, alcohol, fuel, emotion/eating, Review/Restroom/Risk', 'Instruments, maintenance, systems, airframe, fuel, engine, radios', 'Illness, mood, stress, attitude, fatigue, experience, rest']],
+  ['o34', 'Regulations & ADM', 'What does the acronym PAVE stand for?', 'Pilot, aircraft, environment, external factors', ['Preflight, airspace, vectors, emergencies', 'Pilot, altitude, visibility, equipment', 'Planning, aircraft, weather, endurance']],
+  ['o35', 'Regulations & ADM', 'What are the four elements of a great flight planning process?', 'PAVE, detailed flight plan, proper weight/balance, performance review', ['IMSAFER, weather briefing, fuel planning, NOTAM review', 'ARROW, PAVE, weather briefing, passenger briefing', 'PAVE, ATC clearance, fuel planning, CAPS briefing']],
+  ['o36', 'Performance', 'What is the best glide speed for the jet at 6000, 5000 and 4000 lbs?', '114, 104 &amp; 93 KIAS respectively', ['120, 110 &amp; 100 KIAS respectively', '104, 94 &amp; 84 KIAS respectively', '100 KIAS at all weights']],
+  ['o37', 'Performance', 'What is a conservative best glide rule of thumb for distance based on altitude?', 'Approximately 2 NM of distance per 1000 feet of altitude', ['Approximately 1 NM of distance per 1000 feet of altitude', 'Approximately 3 NM of distance per 1000 feet of altitude', 'Approximately 5 NM of distance per 1000 feet of altitude']],
+  ['o38', 'Airframe & Systems', 'Where must seat #4 be positioned if seats 6 &amp; 7 are occupied?', 'Seat #4 must be in the aft position', ['Seat #4 must be in the forward position', 'Seat #4 must be removed', 'Seat #4 must be folded flat']],
+  ['o39', 'Regulations & ADM', 'How do you determine if the aircraft is airworthy if some equipment is inoperable?', 'Refer to the “Kinds of Operations” list in the AFM', ['Refer to the aircraft’s MEL', 'Refer to the CAS message list in the AFM', 'Call Cirrus maintenance for a ferry permit']],
+  ['o40', 'Flight Controls & AFCS', 'When is the stick pusher inhibited?', 'Less than 500′ AGL, above 160 KIAS, 35 seconds after takeoff and when on the ground', ['Less than 200′ AGL, above 200 KIAS, 60 seconds after takeoff and when on the ground', 'Only when on the ground', 'Less than 1000′ AGL, with flaps 100%, and with the autopilot engaged']],
+  ['o41', 'Flight Controls & AFCS', 'What are the climb angles indicated by the TOGA button when activated?', '5% for takeoff and 7% for go around', ['7% for takeoff and 5% for go around', '10° for takeoff and 7.5° for go around', '5° for takeoff and 5° for go around']],
+  ['o42', 'Flight Controls & AFCS', 'What does the ESP system prevent?', 'Bank turns greater than 30 degrees and under/overspeed protection', ['Bank turns greater than 45 degrees and stalls only', 'Pitch attitudes greater than 30 degrees only', 'Bank turns greater than 60 degrees and excessive sink rates']],
+  ['o43', 'Flight Controls & AFCS', 'When will you hear the V<sub>REF</sub> aural “chirps”?', 'When within 5 knots of V<sub>REF</sub> and the auto pilot is engaged', ['When within 10 knots of V<sub>REF</sub> and the auto pilot is disengaged', 'Whenever below V<sub>REF</sub> with gear down', 'When within 5 knots of stall speed, regardless of autopilot']],
+  ['o44', 'Avionics', 'What colors are used for advisory, caution and warning CAS messages?', 'White, yellow and red respectively', ['Green, yellow and red respectively', 'Cyan, amber and red respectively', 'White, amber and magenta respectively']],
+  ['o45', 'Regulations & ADM', 'Define “one cycle” and “half cycle” of aircraft operation.', 'One cycle is an engine start, takeoff, landing and shutdown. Half cycle is a takeoff and landing without a shutdown and restart.', ['One cycle is a takeoff and landing. Half cycle is an engine start and shutdown without flight.', 'One cycle is one hour of engine operation. Half cycle is 30 minutes.', 'One cycle is a gear extension and retraction. Half cycle is a gear extension only.']],
+  ['o46', 'Procedures', 'What speed is recommended for extended climb and what AP mode should be used?', '160 KIAS in the FLC AP mode', ['200 KIAS in the VS AP mode', '140 KIAS in the PIT AP mode', '180 KIAS in the FLC AP mode']],
+  ['o47', 'Procedures', 'What rate of descent and AP mode are recommended for non-precision approach step-downs between fixes?', 'Vertical Speed (VS) and 800 to 1000 fpm', ['FLC and 1500 to 2000 fpm', 'VNAV and 300 to 500 fpm', 'Vertical Speed (VS) and 1500 to 2000 fpm']],
+  ['o48', 'Regulations & ADM', 'What are the altitude limitations when oxygen must be used by pilot and crew?', '12,500′ MSL for 30 minutes or longer and any time over 14,000′ MSL', ['10,000′ MSL for 30 minutes or longer and any time over 12,500′ MSL', '14,000′ MSL for 30 minutes or longer and any time over 15,000′ MSL', 'Any time over 18,000′ MSL']],
+  ['o49', 'Performance', 'What is the relationship between TAS and IAS as altitude increases?', 'TAS increases and IAS decreases', ['TAS decreases and IAS increases', 'Both increase', 'Both remain the same']],
+  ['o50', 'Flight Controls & AFCS', 'What does the Yaw SAS do?', 'Reduces dutch roll, which is prominent in “V-tail” aircraft', ['Prevents adverse yaw during steep turns', 'Coordinates turns with the autopilot off only', 'Prevents spins at high angles of attack']],
+  ['o51', 'Flight Controls & AFCS', 'What happens if the AP is on and a CAS “Cabin High Altitude” occurs?', 'The AP will begin an emergency descent to 14,000′ without exceeding V<sub>MO</sub> or M<sub>MO</sub>', ['The AP will disconnect and sound an aural warning', 'The AP will begin an emergency descent to 10,000′ at 200 KIAS', 'The AP will hold altitude and deploy passenger oxygen']],
+  ['o52', 'Avionics', 'When will you hear the “Sink Rate” aural warning?', 'When descent rate is greater than 1500 fpm and within 1500′ AGL', ['When descent rate is greater than 1000 fpm and within 1000′ AGL', 'When descent rate is greater than 2000 fpm at any altitude', 'When descent rate is greater than 800 fpm and within 500′ AGL']],
+  ['o53', 'Regulations & ADM', 'What does the acronym ARROW refer to?', 'Items necessary on the aircraft for flight — airworthiness certificate, registration, radio license, operating manual and weight &amp; balance information', ['Required inspections — annual, recurrent, radio, oxygen and weight &amp; balance', 'Pilot documents — airman certificate, rating, radio license, oxygen endorsement and waiver', 'Preflight items — airspeed indicator, radios, rudder, oil and wings']],
+  ['o54', 'Performance', 'How is V<sub>REF</sub> determined?', 'V<sub>REF</sub> varies, but always equals 1.3 × stall speed for the current configuration', ['V<sub>REF</sub> is always 1.2 × stall speed in the clean configuration', 'V<sub>REF</sub> is a fixed 100 KIAS at all weights', 'V<sub>REF</sub> always equals 1.5 × stall speed for the current configuration']],
+  ['o55', 'Flight Controls & AFCS', 'When encountering icing conditions, can the AP be used?', 'Yes, but it should be disconnected periodically to check for icing conditions which may limit control surface movement', ['No, the AP must be disconnected in all icing conditions', 'Yes, and it should remain engaged until landing', 'Only above 160 KIAS with the ESP turned off']],
+  ['o56', 'Avionics', 'Can the radar system be used during ground operations?', 'No, it should be placed in standby mode and no person should be within 12′ of the aircraft nose', ['Yes, at any time on the ground', 'Yes, as long as no person is within 3′ of the aircraft nose', 'No, it must be turned off by pulling its circuit breaker']],
+  ['o57', 'Airframe & Systems', 'Are there any aircraft controls that are not mechanical in nature?', 'Yes, the thrust lever is electric', ['No, all controls are mechanical', 'Yes, the flaps are hydraulic', 'Yes, the ailerons are fly-by-wire']],
+  ['o58', 'Airframe & Systems', 'Name the “passive” aerodynamic surfaces.', 'Boundary layer energizers, T-strips, gurney tabs, wing root vortex generators, stall strips, trim tabs, servo tabs, wing-aileron fence', ['Yaw SAS, yaw damper, stick pusher, trim tabs and servo tabs', 'Flaps, ailerons, ruddervators and spoilers', 'Winglets, leading edge slats, stall strips and speed brakes']],
+  ['o59', 'Airframe & Systems', 'Name the “active” aerodynamic surfaces.', 'Yaw Stability Augmentation System and Yaw Damper', ['Stall strips and vortex generators', 'Trim tabs and servo tabs', 'Gurney tabs and wing-aileron fence']],
+  ['o60', 'Performance', 'What is a recommendation for determining the cruise altitude on shorter flights?', 'Take trip distance in NM and multiply by 100 to determine recommended cruise altitude, i.e. a 150 NM trip would result in 15,000′ AGL', ['Take trip distance in NM and multiply by 200, i.e. a 150 NM trip would result in FL300', 'Take trip distance in NM and multiply by 50, i.e. a 150 NM trip would result in 7,500′', 'Always cruise at FL280 regardless of distance']],
+  ['o61', 'Airframe & Systems', 'What interior mechanical items indicate that the cabin door is closed and locked properly?', 'Two flush pins on the upper door half and two green indicators on the lower door half', ['Two green indicators on the upper door half and two flush pins on the lower door half', 'A single green indicator next to the door handle', 'Four flush pins around the door frame']],
+  ['o62', 'Flight Controls & AFCS', 'What are the six submodules of the auto pilot?', '1) EDM (bugs 14,000′ and under 15,000′ will start Safe Return)<br>2) Safe Return<br>3) Auto Level (when ESP active 50% of the last 40 seconds, then after 60 seconds will start Safe Return)<br>4) ESP<br>5) Over/Under Speed<br>6) CAPS (under 135 KIAS, 145 KTAS or speed not decreasing 8 secs ×4, or 32 seconds; then thrust idle, wings level, pitch up)', [
+    '1) EDM (bugs 12,500′ and under 14,000′ will start Safe Return)<br>2) Safe Return<br>3) Auto Level (when ESP active 50% of the last 60 seconds, then after 30 seconds will start Safe Return)<br>4) ESP<br>5) Stick Pusher<br>6) CAPS (under 120 KIAS or 30 seconds; then thrust idle, wings level, pitch up)',
+    '1) EDM (bugs 14,000′ and under 15,000′ will start Safe Return)<br>2) Yaw SAS<br>3) Auto Level (when ESP active 25% of the last 40 seconds, then after 60 seconds will start Safe Return)<br>4) ESP<br>5) Yaw Damper<br>6) CAPS (under 135 KIAS or 60 seconds; then thrust idle, wings level)',
+    '1) EDM (bugs 10,000′ and under 12,500′ will start Safe Return)<br>2) Safe Return<br>3) Auto Level (when ESP active 50% of the last 40 seconds, then after 120 seconds will start Safe Return)<br>4) Stall Warning<br>5) Over/Under Speed<br>6) CAPS (under 145 KIAS, 160 KTAS or speed not decreasing 5 secs ×4, or 20 seconds; then thrust MCT, wings level, pitch down)']],
+  ['o63', 'Flight Controls & AFCS', 'What type of flaps does the Vision Jet have?', 'Fowler flaps', ['Slotted flaps', 'Split flaps', 'Plain flaps']],
+  ['o64', 'Airframe & Systems', 'What type of wings does the Vision Jet have?', 'The wing frame consists of two carbon fiber main spars. Ailerons and flaps are aluminum. The left aileron has a trim tab and the right a balance tab.', [
+    'The wing frame consists of a single aluminum main spar. Ailerons and flaps are carbon fiber. The left aileron has a trim tab and the right a balance tab.',
+    'The wing frame consists of two carbon fiber main spars. Ailerons and flaps are carbon fiber. The right aileron has a trim tab and the left a balance tab.',
+    'The wing frame consists of two aluminum main spars. Ailerons and flaps are aluminum. Both ailerons have trim tabs.']],
+];
+
+// ---------------------------------------------------------------------------
 // Data — Generation 2 memory-item procedures (page 3 of the memory guide)
 // step: {n, i, a} item/action · {n, i, a, inline} rendered "item action" · {n, t} text
 //       {cond} conditional line · {caution} / {note}
@@ -341,7 +420,7 @@ const PROCS = [
 
   { id: 'ips', topic: 'Cautions', title: 'IPS ENG INLET UNDERPRESS', sub: 'Caution', steps: [
     { n: '1', i: 'ENGINE IPS Switch', a: 'CYCLE OFF, WITHIN < 1 SEC' } ] },
-  { id: 'sfd', topic: 'Cautions', title: 'SFD ALT / IAS / ROLL / PITCH', sub: 'Caution', steps: [
+  { id: 'sfd', topic: 'Cautions', title: 'SFD ALT (or IAS, ROLL, PITCH) MISCOMPARE', sub: 'Caution', steps: [
     { n: '1', i: 'DISPLAY BACKUP Button', a: 'SELECT' } ] },
 ];
 
@@ -381,6 +460,9 @@ const POOLS = {
 const QUESTIONS = [];
 for (const [id, topic, prompt, answer, wrong] of LIMITS) {
   QUESTIONS.push({ id: 'L-' + id, kind: 'limit', topic, prompt, answer, wrong });
+}
+for (const [id, topic, prompt, answer, wrong] of ORAL) {
+  QUESTIONS.push({ id: 'O-' + id, kind: 'oral', topic, prompt, answer, wrong });
 }
 for (const p of PROCS) {
   QUESTIONS.push({ id: 'P-' + p.id, kind: 'proc', topic: p.topic, proc: p });
@@ -573,7 +655,7 @@ function renderTopics() {
 }
 
 function questionFront(q) {
-  if (q.kind === 'limit') {
+  if (q.kind === 'limit' || q.kind === 'oral') {
     return { tag: q.topic, tagCls: '', prompt: q.prompt, body: '' };
   }
   const h = procHeading(q.proc);
@@ -602,6 +684,7 @@ function render() {
     $('#barFill').style.width = '0';
     stage.innerHTML = `<div class="card"><div class="empty">${prefs.deck === 'marked'
       ? 'No marked questions yet.<br>Tap ☆ on any question to save it for review.'
+      : prefs.deck === 'oral' ? 'No Oral Exam questions yet.'
       : 'No questions match this filter.'}</div></div>`;
     return;
   }
@@ -640,13 +723,13 @@ function render() {
   if (prefs.mode === 'flash') {
     let back = '';
     if (S.flipped) {
-      if (q.kind === 'limit') back = `<div class="answer"><div class="big">${q.answer}</div></div>`;
+      if (q.kind === 'limit' || q.kind === 'oral') back = `<div class="answer"><div class="big">${q.answer}</div></div>`;
       else if (q.kind === 'proc') back = `<div class="answer">${renderSteps(q.proc.steps)}</div>`;
       else back = `<div class="answer"><div class="big">${q.answer}</div></div>`;
     }
     const body = q.kind === 'step' && S.flipped ? renderSteps(q.proc.steps, { blank: q.stepIdx, reveal: true }) : f.body;
     html = `<div class="card flip" id="card">${star}${head}${body}${back}
-      ${S.flipped || q.kind !== 'limit' ? '' : '<div class="hint">Tap card or press Space to reveal</div>'}</div>
+      ${S.flipped || (q.kind !== 'limit' && q.kind !== 'oral') ? '' : '<div class="hint">Tap card or press Space to reveal</div>'}</div>
       <div class="nav">
         <button class="btn" id="prev" ${S.idx === 0 ? 'disabled' : ''}>← Prev</button>
         <div class="mid">${S.flipped && !answered
