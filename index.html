@@ -277,7 +277,7 @@ const ORAL = [
   ['o15', 'Flight Controls & AFCS', 'How does the AP control the CAPS deployment?', 'Pauses firing switch, levels wings, reduces thrust, raises AOA, decreases speed to 135 KIAS or 145 KTAS, then fires CAPS. Maximum 30 second delay.', ['Fires CAPS immediately; the AP only levels the wings after deployment.', 'Pauses firing switch, levels wings, reduces thrust, decreases speed to 120 KIAS, then fires CAPS. Maximum 10 second delay.', 'Pauses firing switch, pitches down, increases speed to 160 KIAS, then fires CAPS. Maximum 60 second delay.']],
   ['o16', 'Flight Controls & AFCS', 'How many MCUs does the jet have and where are they located?', '2 MCUs for redundancy, one in the nose and one in the cargo area', ['1 MCU, located behind the instrument panel', '2 MCUs, both located in the nose', '3 MCUs, one in each wing and one in the tail']],
   ['o17', 'Flight Controls & AFCS', 'Where are the aileron trim and servo / balance tabs and what is the purpose of each?', 'Trim tab is on the left aileron and controls roll. The servo / balance tab is on the right aileron and reduces force necessary for aileron movement in flight.', ['Trim tab is on the right aileron and controls roll. The servo / balance tab is on the left aileron and reduces force necessary for aileron movement in flight.', 'Both tabs are on the left aileron; the trim tab controls roll and the servo / balance tab dampens flutter.', 'Trim tabs are on both ailerons and control roll. The servo / balance tab is on the rudder and reduces pedal force.']],
-  ['o18', 'Flight Controls & AFCS', 'What are the degrees of movement with 50% and 100% flaps?', '50% = 15 degrees of flaps. 100% = 40 degrees of flaps.', ['50% = 20 degrees of flaps. 100% = 40 degrees of flaps.', '50% = 15 degrees of flaps. 100% = 30 degrees of flaps.', '50% = 25 degrees of flaps. 100% = 50 degrees of flaps.']],
+  ['o18', 'Flight Controls & AFCS', 'What are the degrees of movement with 50% and 100% flaps?', '50% = 15 degrees of flaps. 100% = 39 degrees of flaps.', ['50% = 20 degrees of flaps. 100% = 39 degrees of flaps.', '50% = 15 degrees of flaps. 100% = 30 degrees of flaps.', '50% = 25 degrees of flaps. 100% = 50 degrees of flaps.']],
   ['o19', 'Flight Controls & AFCS', 'What are the available flap positions for landing?', '0%, 50% and 100% are all available and approved for landing configuration', ['Only 100% is approved for landing', '50% and 100% only', 'Only 50% is approved for landing']],
   ['o20', 'Flight Controls & AFCS', 'What is the typical time for flap movement?', '6 seconds', ['3 seconds', '10 seconds', '15 seconds']],
   ['o21', 'Procedures', 'How do you address possible runaway elevator trim?', 'Disconnect the AP by pressing the red button and using the manual trim wheel. Pull the trim CB.', ['Press the yellow button on the yoke and re-engage the AP.', 'Cycle BAT 1 and BAT 2 off, then back on.', 'Hold the elevator trim switch opposite the runaway until it stops.']],
@@ -330,6 +330,20 @@ const ORAL = [
     'The wing frame consists of a single aluminum main spar. Ailerons and flaps are carbon fiber. The left aileron has a trim tab and the right a balance tab.',
     'The wing frame consists of two carbon fiber main spars. Ailerons and flaps are carbon fiber. The right aileron has a trim tab and the left a balance tab.',
     'The wing frame consists of two aluminum main spars. Ailerons and flaps are aluminum. Both ailerons have trim tabs.']],
+  ['o65', 'Engine', 'What is in the accessory gearbox?', '1) Fuel Control Unit<br>2) Oil Pump<br>3) Gen 1<br>4) Gen 2', [
+    '1) Fuel Control Unit<br>2) Oil Pump<br>3) Gen 1<br>4) Vacuum Pump',
+    '1) Fuel Pump<br>2) Hydraulic Pump<br>3) Gen 1<br>4) Gen 2',
+    '1) Fuel Control Unit<br>2) Bleed Air Valve<br>3) Gen 1<br>4) Oil Cooler']],
+  ['o66', 'Engine', 'What are the sources of an engine fire?', 'Accessory gearbox components (Fuel Control Unit, Oil Pump, Gen 1, Gen 2) and bleed air leaks', [
+    'Accessory gearbox components (Fuel Control Unit, Oil Pump, Gen 1, Gen 2) and IPS fluid leaks',
+    'Fuel nozzle failure in the combustor and cabin pressurization leaks',
+    'Turbine overtemperature and battery thermal runaway']],
+  ['o67', 'Engine', 'How long will an engine fire be contained?', '15 minutes at 2000°F', ['5 minutes at 2000°F', '15 minutes at 1000°F', '30 minutes at 1500°F']],
+  ['o68', 'Engine', 'In an engine fire, what are the 3-3-3s?', 'Thrust (AT off, thrust idle, MAN)<br>AP (bug lower altitude, FLC, scroll 120)<br>Overhead (lift ack, toggle ack, discharge)', [
+    'Thrust (AT off, thrust T/O, MAN)<br>AP (bug higher altitude, VS, scroll 100)<br>Overhead (lift ack, toggle ack, discharge)',
+    'Thrust (AT off, thrust idle, MAN)<br>AP (bug lower altitude, VS, scroll 150)<br>Overhead (discharge, lift ack, toggle ack)',
+    'Thrust (AT on, thrust idle, AUTO)<br>AP (bug lower altitude, FLC, scroll 120)<br>Overhead (BAT 1 off, BAT 2 off, discharge)']],
+  ['o69', 'Engine', 'What are the engine idle speeds?', '53 on the ground (less than that is a hung start) and 73 in the air', ['43 on the ground (less than that is a hung start) and 63 in the air', '53 on the ground (less than that is a hung start) and 83 in the air', '63 on the ground (less than that is a hung start) and 73 in the air']],
 ];
 
 // ---------------------------------------------------------------------------
