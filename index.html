@@ -126,6 +126,26 @@ label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: .85r
 .summary h2 { margin-top: 0; }
 .summary .score { font-size: 2.4rem; font-weight: 800; color: var(--accent); }
 .summary .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.board-scroll { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+.board { position: relative; min-width: 640px; aspect-ratio: 1850 / 905; overflow: hidden; background: #fff; }
+.board img { position: absolute; width: 119.57%; left: -5.95%; top: -42.54%; user-select: none; -webkit-user-drag: none; }
+.cover {
+  position: absolute; border: 0; padding: 0; margin: 0; cursor: pointer; font: inherit;
+  background: var(--surface-2); color: var(--muted); border-radius: 6px;
+  outline: 1px solid var(--border); font-size: .78rem; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  transition: opacity .15s;
+}
+.cover:hover { outline: 2px solid var(--accent); color: var(--accent); }
+.cover.open { background: transparent; outline: 0; color: transparent; }
+.cover.open:hover { outline: 2px dashed var(--accent); }
+.cover.target { outline: 3px solid var(--star); color: var(--text); }
+.boardbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+.boardbar .count { margin-left: auto; color: var(--muted); font-size: .85rem; }
+.caption { margin-top: 12px; min-height: 64px; }
+.caption .tag { margin-bottom: 2px; }
+.caption .big { font-size: 1.15rem; font-weight: 600; }
+body.board-mode .quizonly { display: none !important; }
 footer { color: var(--muted); font-size: .78rem; margin-top: 22px; text-align: center; }
 footer kbd { border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; font-size: .75rem; }
 
@@ -147,8 +167,9 @@ footer kbd { border: 1px solid var(--border); border-radius: 4px; padding: 0 4px
     <div class="seg" id="modeSeg">
       <button data-mode="flash">Flashcards</button>
       <button data-mode="mc">Multiple choice</button>
+      <button data-mode="board">Switch board</button>
     </div>
-    <select id="deckSel" aria-label="Deck">
+    <select id="deckSel" class="quizonly" aria-label="Deck">
       <option value="all">All questions</option>
       <option value="limit">Limitations</option>
       <option value="proc">Procedures (full checklist)</option>
@@ -156,21 +177,21 @@ footer kbd { border: 1px solid var(--border); border-radius: 4px; padding: 0 4px
       <option value="oral">Oral Exam</option>
       <option value="marked">★ Marked for review</option>
     </select>
-    <select id="topicSel" aria-label="Topic"></select>
-    <button class="btn" id="shuffleBtn" title="Restart with a new random order">↻ Restart</button>
+    <select id="topicSel" class="quizonly" aria-label="Topic"></select>
+    <button class="btn quizonly" id="shuffleBtn" title="Restart with a new random order">↻ Restart</button>
   </div>
-  <div class="controls">
+  <div class="controls quizonly">
     <label class="chk"><input type="checkbox" id="autoMark"> Auto-mark questions I miss</label>
     <button class="btn" id="clearMarks" style="margin-left:auto">Clear all marks</button>
   </div>
 
-  <div class="status"><span id="progress"></span><span id="score"></span></div>
-  <div class="bar"><div id="barFill"></div></div>
+  <div class="status quizonly"><span id="progress"></span><span id="score"></span></div>
+  <div class="bar quizonly"><div id="barFill"></div></div>
 
   <div id="stage"></div>
 
   <footer>
-    Keys: <kbd>Space</kbd> flip · <kbd>←</kbd>/<kbd>→</kbd> prev/next · <kbd>1</kbd>–<kbd>4</kbd> choose · <kbd>M</kbd> mark<br>
+    <span class="quizonly">Keys: <kbd>Space</kbd> flip · <kbd>←</kbd>/<kbd>→</kbd> prev/next · <kbd>1</kbd>–<kbd>4</kbd> choose · <kbd>M</kbd> mark<br></span>
     Study aid only — always refer to the current AFM/POH and checklist.
   </footer>
 </div>
@@ -481,6 +502,31 @@ const POOLS = {
 };
 
 // ---------------------------------------------------------------------------
+// Data — ice protection switch board (whiteboard photo switches.jpg)
+// Boxes are in the photo's 2212×1659 display coordinates: [x1, y1, x2, y2].
+// ---------------------------------------------------------------------------
+const BOARD_CROP = { x: 110, y: 385, w: 1850, h: 905 };
+const BOARD = [
+  ['Probe Heat', 'What', [330, 612, 595, 735], 'Pitots + AOA vane'],
+  ['Probe Heat', 'How', [330, 742, 595, 815], 'Electric'],
+  ['Probe Heat', 'When', [330, 880, 595, 1008], 'T/O → LDG (in flight)'],
+  ['Probe Heat', 'Limits', [325, 1018, 615, 1118], '5 min @ &gt; 5°C on the ground'],
+  ['Engine', 'What', [600, 612, 840, 750], 'D-ring + P<sub>T2</sub>/T<sub>T2</sub>'],
+  ['Engine', 'How', [600, 755, 840, 890], 'Bleed + electric'],
+  ['Engine', 'When', [605, 895, 895, 1070], '&lt; 5°C and visible moisture, or &lt; 1 SM vis'],
+  ['Engine', 'Limits', [640, 1074, 895, 1145], 'Off — 10°C max'],
+  ['Wing/Stab', 'What', [860, 612, 1140, 805], 'Pneumatic boots: tail (6 sec), lower (6 sec), upper (6 sec), then dwells 42 sec'],
+  ['Wing/Stab', 'How', [870, 810, 1140, 880], 'Bleed'],
+  ['Wing/Stab', 'When', [905, 898, 1160, 985], '1st sign of ice'],
+  ['Wing/Stab', 'Limits', [905, 1018, 1225, 1262], '-40°C · no T/O · no RVSM · ★ stall speed high'],
+  ['Windshield', 'What', [1215, 605, 1440, 705], 'Radome + windshield'],
+  ['Windshield', 'Cycles', [1480, 540, 1930, 725], 'Normal: 4 sec every 60 sec<br>High: 4 sec every 30 sec<br>Max: 10 sec on / 10 sec off'],
+  ['Windshield', 'How', [1250, 785, 1800, 915], 'TKS — 1.0 gal dispatch, 3.0 gal capacity'],
+  ['Windshield', 'When', [1290, 912, 1560, 985], '1st sign of ice'],
+  ['Windshield', 'Limits', [1310, 1028, 1660, 1160], '-22°F/-30°C · 2 min prior to landing'],
+].map(([sw, field, box, text], i) => ({ i, sw, field, box, text }));
+
+// ---------------------------------------------------------------------------
 // Question bank
 // ---------------------------------------------------------------------------
 const QUESTIONS = [];
@@ -695,7 +741,57 @@ function questionFront(q) {
     body: renderSteps(q.proc.steps, { blank: q.stepIdx }) };
 }
 
+// Switch board: every cell starts covered; click to reveal, click again to hide.
+let B = { open: new Set(), last: null, target: null };
+function boardPct(box) {
+  const [x1, y1, x2, y2] = box, c = BOARD_CROP;
+  return `left:${100 * (x1 - c.x) / c.w}%;top:${100 * (y1 - c.y) / c.h}%;width:${100 * (x2 - x1) / c.w}%;height:${100 * (y2 - y1) / c.h}%`;
+}
+function boardQuiz() {
+  const closed = BOARD.filter(c => !B.open.has(c.i));
+  B.target = closed.length ? closed[Math.floor(Math.random() * closed.length)].i : null;
+  B.last = null;
+  renderBoard();
+}
+function renderBoard() {
+  const t = B.target !== null ? BOARD[B.target] : null;
+  const last = B.last !== null ? BOARD[B.last] : null;
+  const caption = t
+    ? `<div class="tag">Quiz</div><div class="big">${t.sw} — ${t.field}?</div><div class="hint" style="text-align:left;margin-top:4px">Say it out loud, then click the highlighted box.</div>`
+    : last
+      ? `<div class="tag">${last.sw} · ${last.field}</div><div class="big">${last.text}</div>`
+      : '<div class="hint" style="text-align:left;margin-top:0">Click any covered box to reveal it. The switch names and row labels stay visible.</div>';
+  $('#stage').innerHTML = `
+    <div class="boardbar">
+      <button class="btn primary" id="bQuiz">Quiz me</button>
+      <button class="btn" id="bShow">Reveal all</button>
+      <button class="btn" id="bHide">Cover all</button>
+      <span class="count">${B.open.size} of ${BOARD.length} revealed</span>
+    </div>
+    <div class="board-scroll"><div class="board">
+      <img src="switches.jpg" alt="Whiteboard of the Vision Jet ice protection switches: Probe Heat, Engine, Wing/Stab and Windshield, with What, How, When and Limits for each">
+      ${BOARD.map(c => `<button class="cover ${B.open.has(c.i) ? 'open' : ''} ${B.target === c.i ? 'target' : ''}" data-i="${c.i}" style="${boardPct(c.box)}"
+        aria-label="${c.sw} ${c.field}" title="${c.sw} — ${c.field}">${B.open.has(c.i) ? '' : `${c.field}?`}</button>`).join('')}
+    </div></div>
+    <div class="card caption">${caption}</div>`;
+  $('#bQuiz').onclick = boardQuiz;
+  $('#bShow').onclick = () => { BOARD.forEach(c => B.open.add(c.i)); B.target = null; renderBoard(); };
+  $('#bHide').onclick = () => { B.open.clear(); B.target = null; B.last = null; renderBoard(); };
+  $('#stage').querySelectorAll('.cover').forEach(el => el.onclick = () => {
+    const i = +el.dataset.i;
+    if (B.open.has(i)) { B.open.delete(i); if (B.last === i) B.last = null; }
+    else { B.open.add(i); B.last = i; if (B.target === i) B.target = null; }
+    renderBoard();
+  });
+}
+
 function render() {
+  document.body.classList.toggle('board-mode', prefs.mode === 'board');
+  if (prefs.mode === 'board') {
+    document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === prefs.mode));
+    renderBoard();
+    return;
+  }
   document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === prefs.mode));
   $('#deckSel').value = prefs.deck;
   $('#autoMark').checked = prefs.autoMark;
@@ -815,6 +911,7 @@ $('#clearMarks').onclick = () => {
   if (prefs.deck === 'marked') startSession(); else render();
 };
 document.addEventListener('keydown', e => {
+  if (prefs.mode === 'board') return;
   if (!S || S.done || !S.order.length || e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
   const q = current();
   if (e.key === 'ArrowRight') go(1);
