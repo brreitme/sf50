@@ -145,7 +145,39 @@ label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: .85r
 .caption { margin-top: 12px; min-height: 64px; }
 .caption .tag { margin-bottom: 2px; }
 .caption .big { font-size: 1.15rem; font-weight: 600; }
-body.board-mode .quizonly { display: none !important; }
+body.board-mode .quizonly, body.chair-mode .quizonly { display: none !important; }
+body.chair-mode .wrap { max-width: 1120px; }
+.chair { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.poster { position: relative; aspect-ratio: 1728 / 2304; border-radius: 12px; overflow: hidden; border: 1px solid var(--border);
+  box-shadow: var(--shadow); background: #e9eaec; cursor: crosshair; touch-action: manipulation; }
+.poster.editing { touch-action: none; }
+.poster img { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.spot { position: absolute; border: 3px solid var(--good); background: rgba(30,122,60,.18); border-radius: 6px; pointer-events: none; }
+.spot.guess { border-style: dashed; }
+.spot.edit { border-color: var(--star); background: rgba(217,154,0,.15); }
+.spot .lbl { position: absolute; left: 0; top: 100%; margin-top: 3px; white-space: nowrap; font-size: .72rem; font-weight: 700;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; }
+.tap { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; pointer-events: none;
+  border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.5); }
+.tap.hit { background: var(--good); }
+.tap.miss { background: var(--bad); }
+.tap.pending { background: var(--accent); }
+.chair-panel { position: sticky; top: 12px; }
+.chair-panel .boardbar select { flex: 1 1 200px; }
+.cstep { padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: .92rem; }
+.cstep:last-child { border-bottom: 0; }
+.cstep .n { color: var(--muted); display: inline-block; min-width: 1.8em; }
+.cstep .a { font-weight: 700; }
+.cstep.now { color: var(--accent); font-weight: 600; }
+.cstep.later { color: var(--muted); opacity: .55; }
+.cstep.cond { font-style: italic; }
+.verdict { font-weight: 600; margin: 10px 0 0; }
+.small-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.small-links .btn { font-size: .8rem; padding: 6px 10px; }
+@media (max-width: 760px) {
+  .chair { grid-template-columns: 1fr; }
+  .chair-panel { position: static; order: -1; }
+}
 footer { color: var(--muted); font-size: .78rem; margin-top: 22px; text-align: center; }
 footer kbd { border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; font-size: .75rem; }
 
@@ -168,6 +200,7 @@ footer kbd { border: 1px solid var(--border); border-radius: 4px; padding: 0 4px
       <button data-mode="flash">Flashcards</button>
       <button data-mode="mc">Multiple choice</button>
       <button data-mode="board">Switch board</button>
+      <button data-mode="chair">Chair flying</button>
     </div>
     <select id="deckSel" class="quizonly" aria-label="Deck">
       <option value="all">All questions</option>
@@ -196,6 +229,7 @@ footer kbd { border: 1px solid var(--border); border-radius: 4px; padding: 0 4px
   </footer>
 </div>
 
+<script src="chair-flying.js"></script>
 <script>
 // ---------------------------------------------------------------------------
 // Data — limitations (page 1 of the memory guide)
@@ -302,7 +336,7 @@ const ORAL = [
   ['o19', 'Flight Controls & AFCS', 'What are the available flap positions for landing?', '0%, 50% and 100% are all available and approved for landing configuration', ['Only 100% is approved for landing', '50% and 100% only', 'Only 50% is approved for landing']],
   ['o20', 'Flight Controls & AFCS', 'What is the typical time for flap movement?', '6 seconds', ['3 seconds', '10 seconds', '15 seconds']],
   ['o21', 'Procedures', 'How do you address possible runaway elevator trim?', 'Disconnect the AP by pressing the red button and using the manual trim wheel. Pull the trim CB.', ['Press the yellow button on the yoke and re-engage the AP.', 'Cycle BAT 1 and BAT 2 off, then back on.', 'Hold the elevator trim switch opposite the runaway until it stops.']],
-  ['o22', 'Airframe & Systems', 'What are six “Key” memory items involving landing gear?', 'Verify gear handle down before turning on ground power. Keep hand on gear lever and call gear up/down when cycle complete. No more than 8 cycles in 30 minutes. Double check gear down at 500′ AGL before landing. Max extension speed is 210 KIAS. Max retract speed is 150 KIAS.', ['Verify gear handle down before turning on ground power. Keep hand on gear lever until cycle complete. No more than 5 cycles in 30 minutes. Double check gear down at 1000′ AGL. Max extension speed is 190 KIAS. Max retract speed is 150 KIAS.', 'Verify gear handle up before turning on ground power. Call gear up/down when cycle complete. No more than 8 cycles in 60 minutes. Double check gear down at 500′ AGL. Max extension speed is 150 KIAS. Max retract speed is 210 KIAS.', 'Verify gear handle down before engine start. Call gear down at the FAF. No more than 10 cycles in 30 minutes. Double check gear down at 200′ AGL. Max extension speed is 250 KIAS. Max retract speed is 190 KIAS.']],
+  ['o22', 'Airframe & Systems', 'What are six “Key” memory items involving landing gear?', 'Verify gear handle down before turning on ground power. Keep hand on gear lever and call gear up/down when cycle complete. No more than 8 cycles in 32 minutes. Double check gear down at 500′ AGL before landing. Max extension speed is 210 KIAS. Max retract speed is 150 KIAS.', ['Verify gear handle down before turning on ground power. Keep hand on gear lever until cycle complete. No more than 5 cycles in 32 minutes. Double check gear down at 1000′ AGL. Max extension speed is 190 KIAS. Max retract speed is 150 KIAS.', 'Verify gear handle up before turning on ground power. Call gear up/down when cycle complete. No more than 8 cycles in 60 minutes. Double check gear down at 500′ AGL. Max extension speed is 150 KIAS. Max retract speed is 210 KIAS.', 'Verify gear handle down before engine start. Call gear down at the FAF. No more than 10 cycles in 32 minutes. Double check gear down at 200′ AGL. Max extension speed is 250 KIAS. Max retract speed is 190 KIAS.']],
   ['o23', 'Avionics', 'What is the name of Garmin’s taxiway, takeoff and runway protection system?', 'SurfaceWatch', ['SafeTaxi', 'SmartRunway', 'Runway Awareness Guard']],
   ['o24', 'Avionics', 'If “Backup Display” is selected, what can you expect to lose?', 'AP will disconnect, but can be re-engaged. COM1 and NAV1 will be lost, GTCU #1 becomes the backup display.', ['AP will disconnect and cannot be re-engaged. COM2 and NAV2 will be lost.', 'Nothing is lost; the MFD simply mirrors the PFD.', 'AP remains engaged. All COM radios are lost and GTCU #2 becomes the backup display.']],
   ['o25', 'Avionics', 'What function does moving the “Blue Pane” on the PFD and MFD screens allow?', 'The blue pane is the “active” pane for changing with the GTCUs in either split screen or full screen modes.', ['The blue pane marks the pane showing a caution message.', 'The blue pane is locked and cannot be changed in flight.', 'The blue pane shows the backup display in reversionary mode.']],
@@ -559,7 +593,9 @@ function save(key, val) {
   try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
 }
 let marked = new Set(load(MARK_KEY, []));
-const prefs = Object.assign({ mode: 'flash', deck: 'all', topic: 'all', autoMark: false }, load(PREF_KEY, {}));
+const prefs = Object.assign({ mode: 'flash', deck: 'all', topic: 'all', autoMark: false, chairProc: null }, load(PREF_KEY, {}));
+const SPOT_KEY = 'sf50.spots.v1';
+for (const [k, box] of Object.entries(load(SPOT_KEY, {}))) if (CONTROLS[k]) Object.assign(CONTROLS[k], { box, guess: false, fixed: true });
 function saveMarks() { save(MARK_KEY, [...marked]); }
 function savePrefs() { save(PREF_KEY, prefs); }
 function toggleMark(id, force) {
@@ -785,8 +821,182 @@ function renderBoard() {
   });
 }
 
+// Chair flying: walk a procedure one step at a time. For each step, tap where
+// your hand goes on the poster, then the step and the right control are shown.
+let C = null;
+// CHAIR_PROCS (chair-flying.js) lists PROCS ids and/or full procedure objects.
+function chairProcs() {
+  return CHAIR_PROCS.map(x => typeof x === 'string' ? PROCS.find(p => p.id === x) : x).filter(Boolean);
+}
+function chairStart(id) {
+  const procs = chairProcs();
+  const proc = procs.find(p => p.id === id) || procs[0];
+  prefs.chairProc = proc.id; savePrefs();
+  // Only numbered steps are asked; conditions, notes and cautions ride along as context.
+  const asks = proc.steps.map((s, i) => s.n !== undefined ? i : -1).filter(i => i >= 0);
+  C = { proc, asks, k: 0, tap: null, shown: false, hits: 0, misses: 0, done: false, edit: false, drag: null };
+  renderChair();
+}
+function chairStep() { return C.proc.steps[C.asks[C.k]]; }
+function chairControl(step) { const k = step.c !== undefined ? step.c : CONTROL_FOR[step.i]; return k && CONTROLS[k] ? { key: k, ...CONTROLS[k] } : null; }
+function boxStyle([x1, y1, x2, y2]) {
+  return `left:${100 * x1 / POSTER.w}%;top:${100 * y1 / POSTER.h}%;width:${100 * (x2 - x1) / POSTER.w}%;height:${100 * (y2 - y1) / POSTER.h}%`;
+}
+function posterPoint(e) {
+  const r = $('#poster').getBoundingClientRect();
+  return [Math.max(0, Math.min(POSTER.w, (e.clientX - r.left) / r.width * POSTER.w)),
+          Math.max(0, Math.min(POSTER.h, (e.clientY - r.top) / r.height * POSTER.h))];
+}
+function inBox([x, y], [x1, y1, x2, y2], pad = 25) {
+  return x >= x1 - pad && x <= x2 + pad && y >= y1 - pad && y <= y2 + pad;
+}
+function chairReveal(tap) {
+  if (C.shown) return;
+  const ctl = chairControl(chairStep());
+  C.shown = true;
+  C.tap = tap ? { pt: tap, hit: !!ctl && inBox(tap, ctl.box) } : null;
+  if (ctl) { if (C.tap && C.tap.hit) C.hits++; else C.misses++; }
+  renderChair();
+  // A correct tap moves on by itself after a moment; a miss waits for Next so
+  // you can study the highlighted control.
+  if (C.tap && C.tap.hit) {
+    const session = C, k = C.k;
+    setTimeout(() => { if (C === session && C.k === k && C.shown && !C.edit && !C.done) chairNext(); }, 900);
+  }
+}
+function chairNext() {
+  if (!C.shown) { chairReveal(null); return; }
+  if (C.k + 1 >= C.asks.length) C.done = true;
+  else { C.k++; C.shown = false; C.tap = null; }
+  renderChair();
+}
+function renderChair() {
+  const p = C.proc, cur = C.done ? null : chairStep();
+  const ctl = cur ? chairControl(cur) : null;
+  const curIdx = C.done ? p.steps.length : C.asks[C.k];
+  // Context lines (conditions/notes) appear once the step before them is done.
+  const lines = p.steps.map((s, i) => {
+    const past = i < curIdx || (i === curIdx && C.shown);
+    if (s.n === undefined) {
+      if (i > curIdx) return '';
+      const txt = s.cond ? '◆ ' + s.cond : s.caution ? 'CAUTION: ' + s.caution : 'NOTE: ' + s.note;
+      return `<div class="cstep cond">${txt}</div>`;
+    }
+    const n = `<span class="n">${s.n}${/^\d+$/.test(s.n) ? '.' : ''}</span>`;
+    if (past) return `<div class="cstep">${n}${s.t ? s.t : `${s.i}${s.inline ? ' ' : ' — '}<span class="a">${s.a}</span>`}</div>`;
+    if (i === curIdx) return `<div class="cstep now">${n}What's next?</div>`;
+    return `<div class="cstep later">${n}• • •</div>`;
+  }).join('');
+
+  let prompt, verdict = '', buttons;
+  if (C.edit) {
+    prompt = ctl ? `Drag a box on the poster around the <b>${ctl.name}</b>.` : 'This step has no control to place.';
+    buttons = `<button class="btn primary" id="cEditDone">Done fixing</button>`;
+  } else if (C.done) {
+    const graded = C.hits + C.misses;
+    prompt = `<b>Procedure complete.</b>${graded ? ` You found ${C.hits} of ${graded} controls.` : ''}`;
+    buttons = `<button class="btn primary" id="cAgain">Fly it again</button>`;
+  } else if (!C.shown) {
+    prompt = ctl ? 'Tap the poster where your hand goes, and say the action out loud.' : 'Say this step out loud, then reveal it.';
+    buttons = `<button class="btn ${ctl ? '' : 'primary'}" id="cReveal">Reveal</button>`;
+  } else {
+    if (ctl && C.tap) verdict = C.tap.hit
+      ? '<div class="verdict" style="color:var(--good)">✓ Right control</div>'
+      : `<div class="verdict" style="color:var(--bad)">✗ Not quite — it's the ${ctl.name} (highlighted).</div>`;
+    else if (ctl) verdict = `<div class="verdict" style="color:var(--muted)">It's the ${ctl.name} (highlighted).</div>`;
+    prompt = `<b>${cur.t ? cur.t : `${cur.i}${cur.inline ? ' ' : ' — '}${cur.a}`}</b>`;
+    buttons = `<button class="btn primary" id="cNext">${C.k + 1 >= C.asks.length ? 'Finish' : 'Next step →'}</button>`;
+  }
+
+  let spots = '';
+  if (C.edit && ctl) {
+    const box = C.drag ? C.drag.box : ctl.box;
+    spots = `<div class="spot edit" style="${boxStyle(box)}"><span class="lbl">${ctl.name}</span></div>`;
+  } else if (ctl && C.shown) {
+    spots = `<div class="spot ${ctl.guess ? 'guess' : ''}" style="${boxStyle(ctl.box)}"><span class="lbl">${ctl.name}${ctl.guess ? ' (unverified)' : ''}</span></div>`;
+  }
+  if (C.tap && !C.edit) {
+    const cls = !C.shown ? 'pending' : C.tap.hit ? 'hit' : 'miss';
+    spots += `<div class="tap ${cls}" style="left:${100 * C.tap.pt[0] / POSTER.w}%;top:${100 * C.tap.pt[1] / POSTER.h}%"></div>`;
+  }
+
+  const fixed = Object.entries(CONTROLS).filter(([, c]) => c.fixed);
+  $('#stage').innerHTML = `<div class="chair">
+    <div class="poster ${C.edit ? 'editing' : ''}" id="poster">
+      <img src="sf50-poster.jpeg" alt="Vision Jet G2 flight deck poster: overhead panel, displays, touch controllers, center console and side sticks">
+      ${spots}
+    </div>
+    <div class="chair-panel">
+      <div class="boardbar">
+        <select id="cProc" aria-label="Procedure">${chairProcs().map(x =>
+          `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${x.title}${x.sub ? ' — ' + x.sub : ''}</option>`).join('')}</select>
+        <button class="btn" id="cRestart">↻ Restart</button>
+      </div>
+      <div class="card" style="min-height:0">
+        <div class="tag ${procHeading(p).tagCls}">${p.topic}${C.done ? '' : ` · step ${C.k + 1} of ${C.asks.length}`}</div>
+        <div class="prompt" style="margin-right:0">${p.title}${p.sub ? `<small>${p.sub}</small>` : ''}</div>
+        ${lines}
+        <div class="answer"><div>${prompt}</div>${verdict}
+          <div class="nav" style="justify-content:flex-start">${buttons}</div></div>
+      </div>
+      <div class="small-links">
+        ${ctl && !C.edit ? `<button class="btn" id="cFix">Fix spot for ${ctl.name}</button>` : ''}
+        ${fixed.length ? `<button class="btn" id="cCopy">Copy fixed spots (${fixed.length})</button>
+          <button class="btn" id="cReset">Reset spots</button>` : ''}
+      </div>
+    </div></div>`;
+
+  $('#cProc').onchange = e => chairStart(e.target.value);
+  $('#cRestart').onclick = () => chairStart(p.id);
+  if ($('#cAgain')) $('#cAgain').onclick = () => chairStart(p.id);
+  if ($('#cReveal')) $('#cReveal').onclick = () => chairReveal(null);
+  if ($('#cNext')) $('#cNext').onclick = chairNext;
+  if ($('#cFix')) $('#cFix').onclick = () => { C.edit = true; renderChair(); };
+  if ($('#cEditDone')) $('#cEditDone').onclick = () => { C.edit = false; renderChair(); };
+  if ($('#cCopy')) $('#cCopy').onclick = e => {
+    const txt = JSON.stringify(Object.fromEntries(fixed.map(([k, c]) => [k, c.box.map(Math.round)])));
+    navigator.clipboard?.writeText(txt).then(() => { e.target.textContent = 'Copied — paste it to Claude'; },
+      () => window.prompt('Copy these spots:', txt));
+  };
+  if ($('#cReset')) $('#cReset').onclick = () => {
+    if (!confirm('Forget your fixed spots and go back to the built-in ones?')) return;
+    save(SPOT_KEY, {}); location.reload();
+  };
+
+  const poster = $('#poster');
+  if (C.edit && ctl) {
+    poster.onpointerdown = e => {
+      e.preventDefault(); poster.setPointerCapture(e.pointerId);
+      const a = posterPoint(e); C.drag = { a, box: [...a, ...a] };
+    };
+    poster.onpointermove = e => {
+      if (!C.drag) return;
+      const b = posterPoint(e), a = C.drag.a;
+      C.drag.box = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
+      const el = poster.querySelector('.spot');
+      if (el) el.setAttribute('style', boxStyle(C.drag.box));
+    };
+    poster.onpointerup = () => {
+      if (!C.drag) return;
+      const box = C.drag.box; C.drag = null;
+      if (box[2] - box[0] < 8 || box[3] - box[1] < 8) { renderChair(); return; }
+      Object.assign(CONTROLS[ctl.key], { box, guess: false, fixed: true });
+      const saved = load(SPOT_KEY, {}); saved[ctl.key] = box.map(Math.round); save(SPOT_KEY, saved);
+      renderChair();
+    };
+  } else if (cur && !C.shown && ctl) {
+    poster.onclick = e => chairReveal(posterPoint(e));
+  }
+}
+
 function render() {
   document.body.classList.toggle('board-mode', prefs.mode === 'board');
+  document.body.classList.toggle('chair-mode', prefs.mode === 'chair');
+  if (prefs.mode === 'chair') {
+    document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === prefs.mode));
+    if (!C) chairStart(prefs.chairProc); else renderChair();
+    return;
+  }
   if (prefs.mode === 'board') {
     document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === prefs.mode));
     renderBoard();
@@ -912,6 +1122,10 @@ $('#clearMarks').onclick = () => {
 };
 document.addEventListener('keydown', e => {
   if (prefs.mode === 'board') return;
+  if (prefs.mode === 'chair') {
+    if (C && !C.edit && !C.done && (e.key === ' ' || e.key === 'Enter') && e.target.tagName !== 'SELECT' && e.target.tagName !== 'BUTTON') { e.preventDefault(); chairNext(); }
+    return;
+  }
   if (!S || S.done || !S.order.length || e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
   const q = current();
   if (e.key === 'ArrowRight') go(1);
