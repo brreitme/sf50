@@ -19,9 +19,11 @@ const POSTER = { w: 1659, h: 2212 };
 // "Copy fixed spots" and paste the numbers here.
 // ---------------------------------------------------------------------------
 const CONTROLS = {
-  thrust:    { name: 'Thrust lever', box: [788, 1812, 882, 1898] },
+  thrust:    { name: 'Thrust lever', box: [780, 1812, 882, 1898] },
+  autoThrust:    { name: 'Auto Throttle', box: [737, 1721, 831, 1876] },
   stick:     { name: 'Side stick', box: [110, 1550, 335, 1805] },
-  apDisc:    { name: 'AP DISC button (side stick)', box: [238, 1578, 288, 1628], guess: true },
+  apDiscSS:  { name: 'AP DISC button (side stick)', box: [238, 1578, 288, 1610], guess: true },
+  ap:        { name: 'AP ', box: [824, 1362, 950, 1582] },
   flaps:     { name: 'Flap selector', box: [824, 1562, 950, 1682] },
   gear:      { name: 'Gear handle', box: [824, 1066, 860, 1138] },
   parkBrake: { name: 'Parking brake handle', box: [440, 1478, 570, 1572] },
@@ -47,7 +49,7 @@ const CONTROL_FOR = {
   'Speed': 'pfd',
   'Flaps': 'flaps',
   'Gear': 'gear',
-  'Autopilot': 'apDisc',
+  'Autopilot': 'apDiscSS',
   'Parking Brake': 'parkBrake',
   'Engine Knob': 'engKnob',
   'Engine Button': 'engBtn',
@@ -57,10 +59,9 @@ const CONTROL_FOR = {
 };
 
 // ---------------------------------------------------------------------------
-// Procedures, in menu order. Each entry is either:
-//   - a string: the id of a memory-item procedure in index.html's PROCS
-//     (reused as-is, so it stays in sync with the flashcards), or
-//   - a full procedure that only chair flying uses.
+// Procedures, in menu order. Each one is a full procedure that only chair
+// flying uses. (An entry can also be just a string — the id of a memory-item
+// procedure in index.html's PROCS — to reuse that one as-is.)
 // Step format:
 //   { cond: 'At the FAF:' }                   context line, not asked
 //   { n: '1a', i: 'Flaps', a: '50%' }         asked step: item and action
@@ -91,9 +92,46 @@ const CHAIR_PROCS = [
     { cond: 'On short final:' },
     { n: '4a', i: 'Speed', a: 'V<sub>REF</sub>' },
     { n: '4b', i: 'Check', a: 'Gear and Flaps' } ] },
-  'firewarn',
-  'firegnd',
-  'egress',
-  'emerdes',
-  'stall',
+  { id: 'landstall', topic: 'Maneuvers', title: 'Landing Stall', sub: '', steps: [
+    { n: '1', i: 'Flaps', a: '50% (below 190 KIAS)', c: 'flaps' },
+    { n: '2', i: 'Gear', a: 'DOWN', c: 'gear' },
+    { n: '3', i: 'Flaps', a: '100% (below 150 KIAS)', c: 'flaps' },
+    { n: '4', i: 'Heading', a: 'BUGGED — slow to near V<sub>REF</sub>', c: 'ap' },
+    { n: '5', i: 'Thrust Lever', a: 'IDLE', c: 'thrust' },
+    { n: '6', i: 'Pitch', a: 'UP', c: 'stick' },
+    { cond: 'At the first indication of a stall:' },
+    { n: '7', i: 'AOA', a: 'REDUCE, LEVEL WINGS', c: 'stick' },
+    { n: '8', i: 'Flaps', a: '50%', c: 'flaps' },
+    { n: '9', i: 'Pitch for', a: 'V<sub>REF</sub>', inline: true, c: 'stick' },
+    { n: '10', i: 'Gear', a: 'UP (positive rate)', c: 'gear' },
+    { n: '11', i: 'Flaps', a: 'UP (at 115 KIAS)', c: 'flaps' } ] },
+
+  // The procedures below started as copies of the memory items in index.html's
+  // PROCS. They're independent now: change them here to suit chair flying and
+  // the flashcards stay as they are. c: names the control to tap for each step.
+  { id: 'firewarn', topic: 'Warnings', title: 'ENGINE FIRE', sub: 'Warning — in flight', steps: [
+    { n: '1a', i: 'Thrust Lever', a: 'IDLE', c: 'thrust' },
+    { n: '1b', i: 'Auto Throttle', a: 'MAN', c: 'autoThrust' },
+    { n: '2a', i: 'Bug CAPS (or something lower)', a: '120 KIAS (APPROX.)', inline: true, c: 'ap' },
+    { n: '2b', i: 'Pitch for', a: '120 KIAS (APPROX.)', inline: true, c: 'ap' },
+    { n: '3', i: 'Wait', a: '15 seconds', inline: true, c: null },
+    { cond: 'If ENGINE FIRE warning remains on, or secondary fire indications are present — probable engine fire:' },
+    { n: 'a.', i: 'ENGINE FIRE ACKNOWLEDGE Switch', a: 'LIFT GUARD, TOGGLE', c: 'fireAck' },
+    { n: 'b.', i: 'Left or Right PUSH TO DISCHARGE Button', a: 'PUSH', c: 'discharge' } ] },
+  { id: 'firegnd', topic: 'Warnings', title: 'ENGINE FIRE', sub: 'Warning — on ground', steps: [
+    { n: '1', i: 'ENGINE FIRE ACKNOWLEDGE Switch', a: 'LIFT GUARD, TOGGLE', c: 'fireAck' },
+    { n: '2', i: 'Left or Right PUSH TO DISCHARGE Button', a: 'PUSH', c: 'discharge' },
+    { n: '3', t: 'Evacuate airplane.', c: null } ] },
+  { id: 'egress', topic: 'Emergency Procedures', title: 'Emergency Ground Egress', sub: '', steps: [
+    { n: '1', i: 'Engine Knob', a: 'OFF', c: 'engKnob' },
+    { n: '2', i: 'Engine Button', a: 'PRESS (MOMENTARY)', c: 'engBtn' },
+    { n: '3', i: 'BAT 1 and BAT 2 Switches', a: 'OFF', c: 'bat' },
+    { n: '4', i: 'Parking Brake', a: 'SET', c: 'parkBrake' } ] },
+  { id: 'emerdes', topic: 'Emergency Procedures', title: 'Emergency Descent', sub: '', steps: [
+    { n: '1', i: 'Thrust Lever', a: 'IDLE', c: 'thrust' },
+    { n: '2', i: 'Pitch', a: '-20° (APPROX.)', c: 'stick' },
+    { n: '3', i: 'Airspeed', a: 'INCREASE TO V<sub>MO</sub> (250 KIAS) / M<sub>MO</sub> (0.53 Mach) MAXIMUM', c: 'pfd' } ] },
+  { id: 'stall', topic: 'Warnings', title: 'STALL WARNING', sub: 'Warning', steps: [
+    { n: '1', i: 'AOA', a: 'REDUCE', c: 'stick' },
+    { n: '2', i: 'Thrust Lever', a: 'T/O', c: 'thrust' } ] },
 ];
