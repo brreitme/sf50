@@ -92,6 +92,19 @@ const CHAIR_PROCS = [
     { cond: 'On short final:' },
     { n: '4a', i: 'Speed', a: 'V<sub>REF</sub>' },
     { n: '4b', i: 'Check', a: 'Gear and Flaps' } ] },
+  { id: 'landstall', topic: 'Maneuvers', title: 'Landing Stall', sub: '', steps: [
+    { n: '1', i: 'Flaps', a: '50% (below 190 KIAS)', c: 'flaps' },
+    { n: '2', i: 'Gear', a: 'DOWN', c: 'gear' },
+    { n: '3', i: 'Flaps', a: '100% (below 150 KIAS)', c: 'flaps' },
+    { n: '4', i: 'Heading', a: 'BUGGED — slow to near V<sub>REF</sub>', c: 'ap' },
+    { n: '5', i: 'Thrust Lever', a: 'IDLE', c: 'thrust' },
+    { n: '6', i: 'Pitch', a: 'UP', c: 'stick' },
+    { cond: 'At the first indication of a stall:' },
+    { n: '7', i: 'AOA', a: 'REDUCE, LEVEL WINGS', c: 'stick' },
+    { n: '8', i: 'Flaps', a: '50%', c: 'flaps' },
+    { n: '9', i: 'Pitch for', a: 'V<sub>REF</sub>', inline: true, c: 'stick' },
+    { n: '10', i: 'Gear', a: 'UP (positive rate)', c: 'gear' },
+    { n: '11', i: 'Flaps', a: 'UP (at 115 KIAS)', c: 'flaps' } ] },
 
   // The procedures below started as copies of the memory items in index.html's
   // PROCS. They're independent now: change them here to suit chair flying and
